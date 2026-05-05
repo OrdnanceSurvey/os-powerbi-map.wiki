@@ -1,0 +1,183 @@
+# Design Philosophy
+
+In producing the visual, we have taken a number of design decisions regarding its functionality, interaction, and styling. This page documents a selection of those decisions and the reasoning behind them.
+
+As with any mapping application there is a balance to be struck between simplicity — in terms of controls, learning curve, and effort to use — versus flexibility sufficient to cover a wide range of user needs.
+
+In creating a custom mapping visual such as this, we are effectively giving users the tools to author maps containing their data: a role that would traditionally require knowledge of complicated desktop GIS applications. At the same time, the maps we are creating are essentially web maps, running within a browser environment and powered by JavaScript, but unlike most web map creators we have no foreknowledge of what data the map will be showing.
+
+Effectively, the visual is a **web map authoring tool**, which may be used by people with little or no knowledge either of how to make an aesthetically good map, or of what is feasible to display on a web map.
+
+The challenge we therefore face is to maximise the chance of users creating a map that looks good, in as many situations as possible, without requiring them to make too many decisions and without our having any foreknowledge of the data they will be mapping. To do this we have made various design decisions in the hope that they will produce an attractive result in the majority of cases. It is inevitable that sometimes users will want to do things differently, and this is to be expected. The sections below document some of these decisions and the reasoning behind them.
+
+## Tooltips and popups
+
+Power BI provides a native tooltip functionality for visuals, allowing display of a data value when the mouse moves or hovers over a feature. Many mapping visuals implement this; however we currently do not. We require clicking on a feature (rather than hovering) to display a value, and we use our own popup functionality for this rather than a Power BI native tooltip.
+
+This is a deliberate decision for several reasons:
+
+- We do not use click for selection (see [Selection method](#selection-method)), so we can use it for "identify" functionality without needing a toggle switch.
+- Our own popup class enables a richer text environment and, specifically, allows us to handle the case of multiple overlapping features — for example when two points are coincident, when points overlap polygons, or when multiple polygons overlap or are identical. In these cases we produce a paginated popup so the user can see all features at the clicked location. The native Power BI tooltip system does not provide a satisfactory way to do this.
+- With many points or polygons on the map, having a tooltip constantly following the pointer was not felt to be a good experience.
+- The workflow of clicking to interrogate a value is familiar to GIS users and Google Maps users alike, even if it is not the Power BI norm.
+
+This approach has generated some comment in user testing, and we will need to keep a watching brief on whether it proves too much of a sticking point.
+
+## Selection method
+
+In many visuals, clicking a data value selects it: other visuals in the report cross-filter, and the active visual highlights the clicked value by dimming all others.
+
+We do not use this approach. Instead, we provide a **lasso selection tool** which can be used to select one or many features across one or both map layers.
+
+Our reasons are as follows:
+
+- **Technical constraint**: the method we use to receive data from Power BI (a table data view mapping — see [Data view mapping type](#data-view-mapping-type-table-vs-categorical)) does not support data highlighting, only filtering. Therefore clicking cannot "highlight"; it can only remove all but the clicked feature. We felt this was not a desirable result.
+- **Click is used for popups**: as described above, click is used to trigger the identify popup.
+- **Performance**: selection and cross-filtering in a complex report can be a slow operation. Having a slightly higher barrier to triggering it reduces the chance of accidental repeated selections causing a poor experience.
+- **Multi-feature selection is common**: selecting multiple features will always require some kind of modifier or separate tool. This is well understood from many other UIs and we felt it was as common a need as single-feature selection.
+
+If click-selection were to be revisited, we would also need to enable hover popups (or provide a toggle), and would need to revisit the approach taken to receiving data from Power BI (see [Technical Decisions](Technical-Decisions)), which would have wider implications for how the visual's field wells behave.
+
+## Number of data layers
+
+A key decision was that the visual should primarily illustrate data from the user's Power BI data model against OS backdrop mapping.
+
+Other potentially-competing visuals allow the addition of many external data layers via complex settings fields, optionally joined to Power BI data. We deliberately did not want to replicate this approach: whilst flexible, it rapidly becomes confusing and difficult to use. We wanted to keep clear water between our visual and others by only visualising data that comes from Power BI itself.
+
+Nevertheless, there is a strong case for supporting more than one layer of user data. Being able to compare and contrast different datasets is a key enabler for geographic understanding, as opposed to merely viewing a single dataset. The existing core Power BI visuals at the time allowed either points (Bubble Map) or polygons (Shape Map) — not both — and there was no intermediate step between these and the much more complicated visuals available in the marketplace. We saw this as a key niche to fill.
+
+However, adding more than one layer from the Power BI data model imposes an important limitation: Power BI will only pass a single "data view" (effectively a table) to a visual at any one time. In order to have separate layers, both must be encoded within a single table of data. We found it feasible to support two layers this way — by creating appropriate queries within the data model (such as appending one table to another) — but that more than two layers would have required too much complexity in how the user sets up and links their data.
+
+## Point symbology
+
+Leaflet offers two core approaches for adding markers to a map: a **Marker layer** (where each marker is a separate DOM element and can be any shape, icon, or image) and a **Circle Marker layer** (where each point is a simple circle with controllable colour, size, outline, and opacity, rendered via SVG or Canvas).
+
+The great advantage of the Circle Marker layer is substantially increased performance. This is true even with SVG rendering, but on a Canvas renderer in a modern browser the performance advantage is very large. In order to maintain acceptable performance when users add large numbers of data points, we felt this outweighed the visual flexibility of the Marker layer. Image-based or custom-shaped markers, however attractive, would also require a complex UI to configure — not appropriate in the Power BI visual environment.
+
+Note that other mapping libraries such as MapLibre derive much of their performance advantage over basic Leaflet from their use of canvas renderers; by using a canvas renderer in Leaflet we capture many of the same benefits.
+
+## Categorical data symbology
+
+For categorical data (on either layer), a linear colour ramp — as used for continuous-valued data — is not appropriate. Individual values need to be mapped to individual, easily-distinguished colours.
+
+The obvious approach would be to provide a UI dialog for the user to choose colours for individual data values — either within the visual itself (as the ESRI Maps Visual does) or within the Power BI settings pane (as Icon Map Pro does). We have not implemented either of these, and instead use **pre-determined colour palettes**. The reasoning is as follows:
+
+- During visual setup the data fields used for colouring are likely to change frequently. If a user laboriously configures colour rules for "max of price paid" and then switches to "count of price paid", all the value ranges change and the rules need rebuilding from scratch. This is unlike a GIS where you could copy a layer, edit it, and switch back. Such a workflow is fiddly and fragile, which goes against our philosophy of being easy to use.
+- There are not many colour palettes that simultaneously allow many classes to be distinguished, are appropriate across a range of colour vision deficiencies, and look good to the majority of users. There is also a fairly low upper bound to the number of colours that is sensible on a map at once, so enforcing a maximum of 12 feels appropriate — and setting up 12 unique rules in a competing visual's UI would be extremely fiddly.
+- As OS, we feel empowered to provide leadership in cartographic quality rather than simply allowing users to choose any colours and produce poor-looking maps. This is the "OS Visual" and we want report viewers to come away with the impression that OS Maps look good.
+- Practically, implementing a colour-choice UI would require considerable additional development effort.
+
+We currently have two pre-determined palettes, each of 12 colours. When the "Use Recommended Colours for Categorical Data" toggle is on, the visual uses [ColorBrewer "Paired"](https://colorbrewer2.org/#type=qualitative&scheme=Paired&n=12) for the first layer and [ColorBrewer "Set3"](https://colorbrewer2.org/#type=qualitative&scheme=Set3&n=12) for the second, ensuring that points and polygons shown together cannot share a colour.
+
+> **[IMAGE PLACEHOLDER]**
+> _A screenshot comparing maps using the "Paired" and "Set3" palettes will be inserted here._
+> _(Original reference: `/.attachments/image-1fd26487-2158-4866-baa3-bfc4c781ee9d.png`)_
+
+We used these ColorBrewer palettes rather than those published in the [OS Geodatavis Toolkit](https://github.com/OrdnanceSurvey/GeoDataViz-Toolkit/tree/master/Colours) because the OS qualitative palettes have a maximum of 6 colours, which we felt was insufficient. The two ColorBrewer palettes used are not fully CVD-safe, but we were unable to find CVD-safe qualitative palettes with enough colours.
+
+These palettes produce pleasant-looking maps in the vast majority of cases. The most common user objection has been the desire to set specific colours for a small number of unique values (e.g. yes/no, or good/neutral/bad). This can be achieved within the current visual by turning off the recommended colours toggle, at which point the visual uses its colour ramping algorithm, and the endpoint colours can then be set to achieve the desired result.
+
+## Symbology of the reference layer
+
+The one exception we currently make to the rule of only displaying data from the Power BI data model is the **reference layer**, added late in development. This accepts a list of GSS codes entered into a text box, retrieves the corresponding polygons, and adds them to the map.
+
+This supports use cases such as ensuring all wards of a local authority remain visible on a choropleth wards map even when the data layer is filtered to show only a subset. The reference layer automatically suppresses any feature that is also currently displayed in the data layer, to avoid duplication.
+
+Because reference layer features are requested only by ID and carry no user-provided data, we give them an unobtrusive background symbology that makes it visually clear they are not part of the main dataset.
+
+It would be possible in future to retrieve other attribution for reference layer features that may be present in the source ONS services (such as ward names). This is something we may implement in future.
+
+## Map auto-zoom / auto-pan behaviour
+
+Every time any change is made to the visual's configuration, or the visual is resized, or data changes due to filtering from another visual, Power BI calls the update method and re-passes the entire data view to our code. We must then determine whether to re-render the map and, if so, whether to zoom/pan to the extent of the data.
+
+We have settled on the following logic, with the aim of making the right decision in the majority of cases:
+
+| Situation | Map zooms to? | Rationale |
+|---|---|---|
+| Map (re)built, cached bounds exist | Previous bounds | The visual is reloading on a pre-existing report page — continue where we left off. Or the map is rebuilding after a CRS change — keep the same viewport. |
+| Map (re)built, no cached bounds, no user data | Ambleside | Nothing else to go on geographically. A central GB location that does not pollute analytics heatmaps by showing the whole country. |
+| Map (re)built, no cached bounds, user data present | User data | Map is being created for the first time with data already in the field wells — zoom to it. |
+| Data **geometries** changed, filtering state NOT toggled, autozoom toggle ON | User data | Data have been added or changed — zoom to the new extent. |
+| Data **geometries** changed, filtering state NOT toggled, autozoom toggle OFF | No zoom/pan | User has explicitly disabled autozoom. |
+| Data **geometries** changed, filtering state IS toggled | No zoom/pan | User has filtered the visual from another visual (e.g. a slicer). The filter may be by category (where the user wants to see the subset in the context of the whole) or by geography (where they might want to zoom in) — we cannot reliably distinguish these, so we do not auto-zoom. Note: on subsequent slice operations (when the filter state does not toggle again), the autozoom toggle alone governs behaviour. |
+| Data **geometries** unchanged | No zoom/pan | Some other aspect of the data or visual changed (e.g. popup attributes, or a resize) — no reason to re-zoom. |
+
+The fundamental difficulty is that when a filtered dataset changes, we cannot reliably determine whether the user is paging between geographic areas (and probably wants the map to follow) or choosing between non-geographic subsets (and probably does not). We hope the logic above makes the best choice as often as possible. An alternative would be to let the autozoom toggle alone govern all re-zooming, giving the report author full control but potentially degrading the out-of-the-box experience.
+
+## Colour scaling methods
+
+Continuous-value data used for feature colour is displayed using a colour ramp that interpolates between two user-chosen endpoint colours.
+
+We wanted to give users an appropriate degree of control over how values are mapped to colours, without requiring knowledge of the many classification algorithms available in GIS software.
+
+We have therefore implemented:
+
+- **Min–max stretch** — colours are linearly interpolated between the minimum and maximum data values.
+- **Percent-clip stretch** — a user-defined percentage of the most extreme high/low values are excluded from determining the colour endpoints; values outside these limits all plot in the same endpoint colour.
+
+The code is structured to make adding further algorithms (standard deviation, histogram equalise, quantile, equal interval, etc.) straightforward, but we hope this will not be necessary — complicating the UI for power users who need unusual stretch methods is not desirable. Instead, we would point out that data can be transformed within the Power BI query (e.g. by adding a column with log-normalised values) and the transformed column used for symbology.
+
+## Legend
+
+The map legend is generated automatically. The only user controls are to show or hide it, and to collapse or expand it.
+
+Some users have requested the ability to edit legend text. Whilst possible to implement, it is not clear where such a UI would sit or how entered text would be persisted when the legend regenerates on data changes. We recommend instead that users remap their data values in their Power BI query to control what the legend displays.
+
+Other users have requested the ability to reposition the legend. This is something we should consider enabling in future — either to a set of fixed positions, or as a freely draggable element.
+
+## Maximum number of features
+
+The current limit is **30,000 features**. This is fundamentally a Power BI constraint: the platform imposes a 30,000-row limit on data passed to custom visuals, presumably to keep data model computation and network traffic manageable.
+
+Strategies exist (such as the Fetch More Data API) that may offer a workaround, but we have not pursued these because we do not believe the limit should be exceeded in practice. It is hard to envisage situations where a map can meaningfully display more than 30,000 data points, and certainly not 30,000 polygons. Mapping library performance would fall substantially, and overall browser performance would be affected.
+
+Many web maps do display much larger datasets, but those are situations where the map can be designed in detail with targeted optimisation strategies. Here we must remember what we are trying to do: enable the creation of *good* web maps *without* foreknowledge of the data and with minimal user expertise. We cannot simply accept a million points and expect the result to perform well or be a useful map — we have to make good mapping decisions on the user's behalf.
+
+We strongly encourage users to think carefully about what they are mapping and to achieve appropriate summaries through Power BI queries, rather than expecting the visual to handle large raw datasets. **This is a visualisation tool, not an analysis tool.**
+
+## Maximum number of selectable features
+
+In testing, selection and cross-filtering performance has been very poor for large selections (thousands of features or more). As far as we have been able to determine, the delays originate in the Power BI online service: when a selection is made, the selected IDs are sent over the network to the service, other visuals in the data model are recomputed, and the results are sent back to the client. We do not control this process.
+
+For the time being, we have limited maximum selection size to **500 features**. This has proven satisfactory for performance whilst covering the large majority of practical use cases.
+
+## Geocoding data sources
+
+We deliberately avoided any geocoding data that requires authentication beyond a fixed API key. The visual is effectively a web map authoring tool that enables report authors to publish map-enabled reports to the web, potentially visible to anyone. There is no clean mechanism within a Power BI custom visual to run an authorisation flow, set cookies, or manage user-level tokens — and nor would we want to. Authors and report viewers are different people, and any authorisation must be consistent for both.
+
+Therefore any API used by the visual to look up location data must be open-access or accessible via a fixed API key (as the OS Maps API is). This is why we use Codepoint Open (postcodes) and OpenUPRN (UPRNs) — both are openly licensed datasets that require no per-user authorisation.
+
+This would be an important constraint to reconsider if we ever wished to move to more flexible geocoding such as free-text addresses, which cannot be pre-validated in the same way.
+
+## Data security
+
+In common with all Power BI custom visuals, our code only has access to whatever data the user places in its field wells. Power BI custom visuals run within a strict sandbox and cannot reach the internet except where explicitly permitted.
+
+Our visual, in common with other mapping visuals, does reach external APIs — to retrieve map tiles, and to geocode postcodes, UPRNs, and GSS codes. This means that user data of those types is sent from the visual to external APIs, which has been a concern for some users.
+
+The key safeguard is that we take every precaution to ensure **only** data of those specific types can leave the visual:
+
+- Anything not placed into a field well is invisible to the visual.
+- Only content placed into geocoding field wells can ever leave the visual.
+- All content in those field wells is validated locally by regular expression checks before being sent, to ensure it appears to be a postcode, UPRN, or GSS code and not any other potentially sensitive information.
+
+This validation approach is a key reason we do not intend to support free-text address geocoding: it would be very difficult to pre-validate free-text input such as a street address with equivalent confidence.
+
+## Data view mapping type (table vs categorical)
+
+Power BI visuals declare a "data view mapping" that determines what field wells appear in the settings pane, what summarisation options are available, and what Power BI passes to the visual's code. The available mapping types are described in the [Microsoft documentation on data view mappings](https://learn.microsoft.com/en-us/power-bi/developer/visuals/dataview-mappings#mapping-tables).
+
+We chose a **table** data view mapping. This most naturally represents the tabular structure of spatial datasets, where each feature is a row and each attribute is a column. A table mapping allows columns to be passed through unsummarised (e.g. postcode, lat/lon, WKT) alongside columns that the user does want to summarise (e.g. count of incidents per GSS code).
+
+The main alternative is a **categorical** data view mapping, used by many competing and built-in mapping visuals. This is primarily designed for aggregated data with a single "category" field. We felt this was not a natural fit for spatial data: if a user has latitude and longitude columns they want to map, they should not have to add a dummy unique-ID "category" column and then specify aggregations like "average latitude" — a concept that is not meaningful for point mapping.
+
+> **[IMAGE PLACEHOLDER]**
+> _A screenshot showing the Power BI field wells with a categorical data view mapping (illustrating the unintuitive workflow described above) will be inserted here._
+> _(Original reference: `/.attachments/image-47db1a9f-7d08-4883-9e59-5b07129f36b3.png`)_
+
+The table mapping becomes more important when considering two-layer support: we need multiple unsummarised columns (e.g. postcode and lat/lon for points, GSS code or WKT for polygons) alongside summarised values, and we felt a table mapping represented this more clearly in the UI.
+
+The significant disadvantage of a table data view mapping is that it currently **does not support [data highlighting](https://learn.microsoft.com/en-us/power-bi/developer/visuals/highlight?tabs=Standard)**. Data highlighting is the mechanism by which other mapping visuals dim unselected features when cross-filtering from another visual. We cannot do this, and this is why our visual shows only the selected features during a cross-filter selection, rather than dimming the rest.
+
+In future we will need to weigh whether highlighting is more important than the simpler field well UI (and potentially the two-layer capability). If highlighting becomes essential and Microsoft do not extend the highlighting API to table mappings, we may need to switch to a categorical data view mapping and reconsider the approach to multi-layer support.
