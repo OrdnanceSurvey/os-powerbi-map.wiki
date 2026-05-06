@@ -49,6 +49,8 @@ pbiviz package
 
 The output file is written to the `dist/` directory. This file can be imported into Power BI via **Insert → Visuals → Import a visual from a file**.
 
+Separately, python build scripts are provided which support the building of multiple packaged versions of the visual, each with different identifiers. In turn, these identifiers, when present, will prompt the visual to seek authentication from an API on load, in order to establish whether they are allowed to run. This aspect of the code was developed before the decision was taken to open-source the visual, and has been left in place so that any forked projects can re-implement it if desired.
+
 ## Project structure
 
 Key files and directories:
@@ -77,4 +79,4 @@ Key files and directories:
 
 - The visual is written in TypeScript. Linting is configured via `.eslintrc.js` and `tslint.json`. Ensure there are no lint errors before submitting a pull request.
 - **The CHANGELOG must be updated** for any change that affects behaviour. The CI pipeline (GitHub Actions) checks that `CHANGELOG.md` has been updated since the last release and will fail if it has not. See [Contributing](Contributing) for the expected format.
-- Service endpoint URLs for geocoding and ONS boundary APIs are configured in `src/service_urls.json`. Contact the maintainers if you need access to the test environment URLs.
+- Service endpoint URLs for geocoding and ONS boundary APIs are configured in `src/service_urls.json`. At runtime, the visual reaches out to retrieve the latest version of this file on Github, meaning that visuals in the field can be reconfigured to use new services when published.

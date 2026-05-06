@@ -1,6 +1,6 @@
 # Using the Visual
 
-This page summarises the key capabilities of the OS Power BI Map Visual. For full step-by-step instructions, refer to the [OS Maps for Power BI Visual documentation](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product) on the OS docs site.
+This page summarises the key capabilities of the OS Power BI Map Visual. For full step-by-step instructions, refer to the [OS Maps for Power BI Visual documentation](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual) on the OS docs site.
 
 ## Installation
 
@@ -8,7 +8,7 @@ The visual is distributed as a `.pbiviz` file. Download the latest version from 
 
 Your Power BI administrator must have enabled the use of custom visuals from files for this to work.
 
-→ [Full installation instructions](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-getting-started-guide/installation)
+→ [Full installation instructions](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-getting-started-guide/installation)
 
 ## Requirements
 
@@ -20,7 +20,7 @@ Your Power BI administrator must have enabled the use of custom visuals from fil
 
 The visual renders OS basemap tiles using the OS Maps API. Available map styles include OS Road, OS Light, OS Outdoor, and OS Leisure. The basemap can be displayed in either WGS84 (EPSG:4326) or British National Grid (EPSG:27700) projection.
 
-→ [Adding an OS basemap](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-getting-started-guide/adding-an-os-basemap)
+→ [Adding an OS basemap](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-getting-started-guide/adding-an-os-basemap)
 
 ## Adding data to the map
 
@@ -29,8 +29,8 @@ Data is added by dragging Power BI table fields into the visual's field wells. T
 - **Features layer** — typically polygon/area data (choropleth maps, or custom geometries)
 - **Points layer** — point data plotted as circle markers
 
-→ [Adding data to the map](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-getting-started-guide/adding-data-to-the-map)
-→ [Using both map layers together](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-getting-started-guide/combining-points-and-polygons-on-a-single-map)
+→ [Adding data to the map](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-getting-started-guide/adding-data-to-the-map)
+→ [Using both map layers together](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-getting-started-guide/using-both-map-layers-together)
 
 ## Geocoding
 
@@ -50,13 +50,13 @@ Only open-data sources are used for geocoding. No per-user authentication is req
 
 GSS (Government Statistical Service) codes in the GSS Code field well automatically retrieve the corresponding ONS boundary polygon. This gives access to hundreds of boundary types — LSOAs, MSOAs, wards, local authority districts, parliamentary constituencies, and many more — without importing any geometry files into your Power BI data model.
 
-→ [How to add a polygon reference layer to the map](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-getting-started-guide/how-to-add-a-polygon-reference-layer-to-the-map)
+→ [How to add a polygon reference layer to the map](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-getting-started-guide/how-to-add-a-polygon-reference-layer-to-the-map)
 
 ## Custom geometries
 
 Polygon or point geometries held in a Power BI data model as **WKT** or **GeoJSON** strings can be added to the features layer. Note Power BI's 30 KB field length limit applies; power users can work around this by concatenating multiple fields within a Power BI query.
 
-→ [Displaying your own geometries](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-getting-started-guide/displaying-your-own-geometries-within-the-power-bi-visual)
+→ [Displaying your own geometries](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-getting-started-guide/displaying-your-own-geometries-within-the-power-bi-visual)
 
 ## Symbology
 
@@ -79,7 +79,7 @@ The visual participates in Power BI's cross-filtering. To select features and cr
 
 Selection is limited to 500 features at once for performance reasons. To clear a selection, use the reset button in the toolbar.
 
-→ [Using the lasso tool](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-getting-started-guide/using-the-lasso-tool-on-the-map-to-filter-data)
+→ [Using the lasso tool](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-getting-started-guide/using-the-lasso-tool-on-the-map-to-filter-data)
 
 ## Reference layer
 
@@ -93,7 +93,7 @@ Clicking on a feature opens a popup showing its attribute values. Where multiple
 
 ## FAQs
 
-Common questions about the visual are answered in the [OS Maps for Power BI Visual FAQs](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product/os-maps-for-power-bi-visual-faqs) on the OS docs site, covering topics including:
+Common questions about the visual are answered in the [OS Maps for Power BI Visual FAQs](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/os-power-bi-map-visual-faqs) on the OS docs site, covering topics including:
 
 - Whether the visual is free to use
 - Limits on numbers of points/polygons and layers
