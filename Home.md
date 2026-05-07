@@ -11,7 +11,7 @@ The visual lets report authors create choropleth (fill) and point maps — or co
 - Choropleth (fill) maps and point maps on an OS basemap, combinable on a single visual
 - Built-in access to hundreds of ONS administrative boundaries (LSOAs, MSOAs, wards, and more) without importing geometry files
 - Drag-and-drop geocoding: latitude/longitude, postcodes, UPRNs, Eastings/Northings
-- Custom geometries from the Power BI data model (GeoJSON or WKT)
+- Custom geometries from the Power BI data model (GeoJSON or WKT) or via upload of shapefiles etc
 - Two-way cross-filtering with other report visuals via a lasso selection tool
 - Customisable symbology — colour ramps, categorical palettes, opacity, point size
 - A reference boundary layer for displaying geographic context alongside data layers
@@ -22,6 +22,9 @@ The visual lets report authors create choropleth (fill) and point maps — or co
 Version **1.0.0.1**, released 1 May 2026. Currently in a beta programme for PSGA member and public sector organisations. Source code is open under the MIT licence.
 
 ## Wiki contents
+
+The contents of this wiki are primarily aimed at developers who would like to modify the visual or understand more about how it's built. End users of the visual should consult the [user guide](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/) instead.
+
 
 | Page | Contents |
 |------|----------|
