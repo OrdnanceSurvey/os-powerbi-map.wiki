@@ -20,6 +20,26 @@ When reporting a bug, please include:
 3. **Update `CHANGELOG.md`** — the CI pipeline checks that the changelog has been updated since the last release and will fail if it has not. Add an entry under the appropriate version heading following the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 4. Open a pull request against `main` with a clear description of the change and the motivation for it.
 
+## Commit message guidelines
+
+We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) to write commit messages which provides a simple set of rules to create an explicit git history. This convention outlines that commit messages should be structured as:
+`<type>(<optional scope>): <description>`.
+
+For more information, see the Conventional Commit documentation, but here are a list of possible types (based on the [Angular convention](https://github.com/angular/angular/blob/22b96b9/CONTRIBUTING.md#-commit-message-guidelines)):
+
+* **feat**: A new feature
+* **fix**: A bug fix
+* **build**: Changes that affect the build system or external dependencies
+* **ci**: Changes to our CI configuration files and scripts
+* **docs**: Documentation only changes
+* **perf**: A code change that improves performance
+* **refactor**: A code change that neither fixes a bug nor adds a feature
+* **style**: Changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons, etc)
+
+Appending a `!` after the type/scope, introduces a breaking change.
+
+Example: `docs: correct spelling of CHANGELOG`
+
 ## Code style
 
 - The project is written in TypeScript. Follow the linting rules defined in `.eslintrc.js` and `tslint.json`.
