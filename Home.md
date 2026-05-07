@@ -4,7 +4,7 @@ The OS Power BI Map Visual is a custom Power BI visual for displaying geospatial
 
 The visual lets report authors create choropleth (fill) and point maps — or combine both on the same visual — without any knowledge of GIS software. It includes built-in access to Office for National Statistics (ONS) administrative boundaries, drag-and-drop geocoding for several location identifier types, and two-way cross-filtering with other visuals in a Power BI report.
 
-> **End-user documentation** — for installation instructions and a full user guide, see the [OS Maps for Power BI Visual documentation](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product) on the OS docs site.
+> **End-user documentation** — for installation instructions and a full user guide, see the [OS Maps for Power BI Visual documentation](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/) on the OS docs site.
 
 ## Key features
 
@@ -34,7 +34,7 @@ Version **1.0.0.1**, released 1 May 2026. Currently in a beta programme for PSGA
 
 ## Useful links
 
-- [OS Maps for Power BI Visual documentation](https://docs.os.uk/os-downloads/upcoming-products/beta-products-information/os-maps-for-power-bi-visual-beta-product) — end-user guide (installation, adding data, using features)
+- [OS Maps for Power BI Visual documentation](https://docs.os.uk/more-than-maps/advanced-applications/os-ngd-data-in-dashboards/os-power-bi-map-visual/) — end-user guide (installation, adding data, using features)
 - [Releases](https://github.com/OrdnanceSurvey/os-powerbi-map/releases) — download the `.pbiviz` installer file
 - [OS Data Hub](https://osdatahub.os.uk/) — obtain an OS Maps API key (required to use the visual)
 - [OS Geodatavis Toolkit](https://github.com/OrdnanceSurvey/GeoDataViz-Toolkit) — OS colour palettes and cartographic guidance
