@@ -19,7 +19,7 @@ The visual lets report authors create choropleth (fill) and point maps — or co
 
 ## Status
 
-Version **1.0.0.1**, released 1 May 2026. Currently in a beta programme for PSGA member and public sector organisations. Source code is open under the MIT licence.
+Version **1.0.1.0**, released 18 May 2026. Currently in a beta programme for PSGA member and public sector organisations. Source code is open under the MIT licence.
 
 ## Wiki contents
 
