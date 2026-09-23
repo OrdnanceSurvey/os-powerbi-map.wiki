@@ -1,10 +1,10 @@
 # Contributing
 
-We welcome contributions from the community via issues and pull requests. The repository is maintained by a small team (currently 2 developers) alongside their other work. We will do our best to respond in a timely manner, but please bear this in mind when expecting feedback.
+We welcome contributions from the community via issues, discussions, and pull requests. The repository is maintained by a small team (currently 2 developers) alongside their other work. We will do our best to respond in a timely manner, but please bear this in mind when expecting feedback.
 
 ## Reporting issues
 
-Please use the [GitHub Issues](https://github.com/OrdnanceSurvey/os-powerbi-map/issues) page to report bugs or suggest features.
+Please use the [GitHub Issues](https://github.com/OrdnanceSurvey/os-powerbi-map/issues) page to report bugs, or the [Discussions](https://github.com/OrdnanceSurvey/os-powerbi-map/discussions) page to open a discussion if you'd like to suggest a new feature or are not sure if something is a bug.
 
 When reporting a bug, please include:
 
@@ -12,6 +12,10 @@ When reporting a bug, please include:
 - A clear description of the expected and actual behaviour
 - Steps to reproduce the issue
 - Whether the issue is consistent or intermittent
+
+## Queries
+
+If you have a query about using the visual that isn't answered by the docs, please feel free to use the [Discussions](https://github.com/OrdnanceSurvey/os-powerbi-map/discussions) page to ask. This will be seen by the developers of the visual as well as other users and is more likely to get you a speedy answer than contacting OS customer support / consultancy teams.
 
 ## Pull requests
 
