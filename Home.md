@@ -19,7 +19,7 @@ The visual lets report authors create choropleth (fill) and point maps — or co
 
 ## Status
 
-Version **1.0.1.0**, released 18 May 2026. Source code is open under the MIT licence.
+Version **1.0.3.0**, released 5 October 2026. Source code is open under the MIT licence.
 
 ## Wiki contents
 
