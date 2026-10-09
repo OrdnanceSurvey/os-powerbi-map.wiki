@@ -93,22 +93,114 @@ It would be possible in future to retrieve other attribution for reference layer
 
 ## Map auto-zoom / auto-pan behaviour
 
-As with any custom visual, every time any change is made to the visual's configuration, or the visual is resized, or data changes due to filtering from another visual, Power BI calls the update method and re-passes the entire data view to our code. There is no "incremental" update; the update is called afresh every time with the whole current dataset.  In order to maintain good performance, we must then determine whether to re-render the map - do we need to draw all the data again? More importantly for the user experience, we also need to decide on each update cycle whether to zoom/pan to the extent of the data. When the user first adds some data, they probably expect the map to zoom out (or maybe in) to show the data they've added. When they've simply added a different field to popups, or even just re-sized the visual, they don't want the map to zoom out and lose their place. In between these two extremes are more subtle decisions.
+As with any custom visual, every time any change is made to the visual's configuration,
+or the visual is resized, or data changes due to filtering from another visual, Power BI
+calls the update method and re-passes the entire data view to our code. There is no
+"incremental" update; the update is called afresh every time with the whole current
+dataset. In order to maintain good performance, we must then determine whether to
+re-render the map. More importantly for the user experience, we also need to decide on
+each update cycle whether to zoom/pan to the extent of the data.
 
-We have settled on the following logic, with the aim of making the right decision in the majority of cases:
+This is harder than it sounds, because the update carries almost no information about
+*why* it happened. Our earlier approach tried to infer the user's intent from the update
+itself — in particular by detecting whether the visual had just become filtered or
+unfiltered, and treating that transition as a signal that a slicer had been operated.
+That proved unreliable in practice: the signal cannot distinguish one slicer selection
+from another, and it was easily lost when an update was superseded before it finished
+rendering. The result was a map that sometimes jumped to the full data extent for no
+reason the user could discern.
 
-| Situation | Map zooms to? | Rationale |
-|---|---|---|
-| Map (re)built, cached bounds exist | Previous bounds | The visual is reloading on a pre-existing report page — continue where we left off. Or the map is rebuilding after a CRS change — keep the same viewport. |
-| Map (re)built, no cached bounds, no user data | Ambleside | Nothing else to go on geographically. A central GB location that does not pollute analytics heatmaps by showing the whole country. |
-| Map (re)built, no cached bounds, user data present | User data | Map is being created for the first time with data already in the field wells — zoom to it. |
-| Data **geometries** changed, filtering state NOT toggled, autozoom toggle ON | User data | Data have been added or changed — zoom to the new extent. |
-| Data **geometries** changed, filtering state NOT toggled, autozoom toggle OFF | No zoom/pan | User has explicitly disabled autozoom. |
-| Data **geometries** changed, filtering state IS toggled | No zoom/pan | User has filtered the visual from another visual (e.g. a slicer). The filter may be by category (where the user wants to see the subset in the context of the whole) or by geography (where they might want to zoom in) — we cannot reliably distinguish these, so we do not auto-zoom. Note: on subsequent slice operations (when the filter state does not toggle again), the autozoom toggle alone governs behaviour. |
-| Data **geometries** unchanged | No zoom/pan | Some other aspect of the data or visual changed (e.g. popup attributes, or a resize) — no reason to re-zoom. |
+We have replaced it (at version 1.0.2.0) with a rule that depends only on things we can observe directly at
+the moment of decision: where the map is now, where the data is now, and whether anybody
+has deliberately positioned the map.
 
-The fundamental difficulty is that when a filtered dataset changes, we cannot reliably determine whether the user (interacting with a different visual such as a slicer) is paging between geographic areas (and probably wants the map to follow) or choosing between non-geographic subsets (and probably does not). We hope the logic above makes the best choice as often as possible. An alternative would be to let the autozoom toggle alone govern all re-zooming, giving the report author full control but potentially degrading the out-of-the-box experience.
+### The principle
 
+**The map extent belongs to whoever last touched it.** Once the map has been deliberately
+positioned — by the report author, by a viewer panning or zooming, or by the visual
+framing the data for the first time — it is not moved again unless leaving it alone would
+be unhelpful. "Unhelpful" has exactly two meanings:
+
+- the data would be entirely off-screen, so the user would be looking at an empty map; or
+- the data has become a small cluster within a much wider view, which usually means the
+  user has filtered geographically and would like the map to follow.
+
+Note what is deliberately absent: the map never zooms *out* on its own to accommodate data
+that has grown beyond the current view. Removing a slicer, for example, does not fling the
+map back out to the whole dataset. Zooming in to follow a narrowing selection is helpful;
+zooming out to chase a widening one mostly just discards the user's position. The
+**Zoom to data** button on the map covers that case in a single click, and its presence is
+what makes the conservative default acceptable.
+
+A useful consequence of this model is that the saved map extent is only ever written when a
+person actually moves the map — programmatic movements are not saved. The mere existence of
+a saved extent is therefore evidence that it was chosen deliberately, which is what allows a
+reloading visual to restore it with confidence.
+
+### The rules
+
+| Situation | Map moves to | Rationale |
+| --- | --- | --- |
+| Map built, saved extent exists | The saved extent | The visual is reloading on a pre-existing report page — continue where we left off. |
+| Map built, no saved extent, no user data | Ambleside | Nothing else to go on geographically. A central GB location that does not pollute analytics heatmaps by showing the whole country. |
+| Map built, no saved extent, user data present | The data | The map is being created for the first time with data already in the field wells — frame it. |
+| Map rebuilt after a CRS change | Unchanged | The user is changing projection, not location; keep them in the same place. |
+| First render of data onto a restored extent | Unchanged | On reload the data looks brand new to us, but the restored extent is a view the user already chose. It takes priority over every other rule. |
+| Data geometries unchanged | Unchanged | Some other aspect of the data or visual changed (e.g. popup attributes, or a resize) — no reason to re-zoom. |
+| Data geometries changed, data still in view at a similar scale | Unchanged | Includes removing a slicer, or adding features adjacent to those already shown. The user can still see their data; moving the map would cost them their position for little gain. |
+| Data geometries changed, data now entirely outside the view | The data | The user would otherwise see an empty map. Typically caused by slicing to a different geographic area. |
+| Data geometries changed, data now occupy a small part of the view | The data | Reads as the user having narrowed the selection geographically, so the map follows them in. |
+| User pans or zooms the map | n/a | The extent becomes theirs, and is saved for next time. |
+
+"A small part of the view" is judged by how much zoom would be gained by fitting the data:
+if fitting would gain 1.5 zoom levels or more (i.e. the data occupies less than roughly a
+third of the view in each direction), we treat the selection as having narrowed. One zoom
+level is a factor of two in both of the projections we support, so this threshold means the
+same thing on a British National Grid map as on a Web Mercator one.
+
+### The setting
+
+The report author can override this with the **Zoom map to fit data** setting:
+
+- **Only when data is off-screen** (default) — the behaviour described above.
+- **Whenever the data changes** — refit on every change to the data's geometries. Closest to
+  a conventional "follow the data" map.
+- **Never** — the extent never moves on its own.
+
+Reports authored before this setting existed carry the older on/off *Auto-zoom to data*
+toggle; these are read once and mapped onto the new setting, with "on" becoming
+*Only when data is off-screen* and "off" becoming *Never*.
+
+### Why we no longer try to detect filtering
+
+The fundamental difficulty we described previously has not gone away: when a filtered
+dataset changes, we cannot know whether the user is paging between geographic areas (and
+probably wants the map to follow) or choosing between non-geographic subsets (and probably
+does not).
+
+What has changed is that we no longer try to answer that question by asking Power BI about
+the filter state. Instead we infer it from the data's own footprint. Slicing by a
+non-geographic attribute — a crime type, a product category, a year — generally leaves the
+data spread across the same area, so the zoom-gain test does not fire and the map stays
+put. Slicing by geography collapses the footprint, the test fires, and the map follows.
+This is not a perfect proxy for user intent, but it is at least *correlated* with it, which
+the filter-state signal never was.
+
+### Known limitations
+
+- The off-screen and zoom-gain tests both work from the bounding box of the data, which is
+  determined by outliers rather than by where the bulk of the features are. A single distant
+  feature will keep the bounding box wide and suppress the narrowing test. If this proves
+  troublesome we may move to a distribution-aware measure, such as the proportion of
+  features actually within the view.
+- Because "off-screen" means the bounding box does not intersect the view at all, data can
+  be mostly off-screen without triggering a move. This is deliberate — partially visible is
+  not broken — but it can leave newly added features clipped at the edge.
+- An attribute filter that happens to leave a geographically clustered set of features will
+  be read as a geographic filter and the map will follow it. We think this is usually the
+  more helpful behaviour, but it is a guess.
+- The 1.5 zoom level threshold is a judgement call rather than a derived value, and may want
+  adjusting as we see it used against more datasets.
 ## Colour scaling methods
 
 Continuous-value data used for feature colour is displayed using a colour ramp that interpolates between two user-chosen endpoint colours.
